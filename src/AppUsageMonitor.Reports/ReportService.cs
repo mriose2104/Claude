@@ -37,9 +37,38 @@ public class ReportService
     public long GetTotalUsoSegundos(UsageFilter filter) =>
         _repository.Query(filter).Sum(DuracionEfectivaSegundos);
 
-    public IReadOnlyList<AppUsageSummary> GetTopAplicaciones(UsageFilter filter, int top = 10)
+    /// <summary>
+    /// Top de aplicaciones por tiempo activo. Con incluirSitiosWeb=false se
+    /// excluyen las filas de sitios web (las que tienen Url), para que no
+    /// compitan por lugar contra aplicaciones de escritorio con mucho mas
+    /// tiempo acumulado (ver GetTopSitiosWeb para verlas por separado).
+    /// </summary>
+    public IReadOnlyList<AppUsageSummary> GetTopAplicaciones(UsageFilter filter, int top = 10, bool incluirSitiosWeb = true)
+    {
+        IEnumerable<UsageRecord> registros = _repository.Query(filter);
+        if (!incluirSitiosWeb)
+        {
+            registros = registros.Where(r => string.IsNullOrEmpty(r.Url));
+        }
+
+        return registros
+            .GroupBy(r => r.Aplicacion)
+            .Select(g => new AppUsageSummary
+            {
+                Aplicacion = g.Key,
+                TotalSegundos = g.Sum(DuracionEfectivaSegundos),
+                Sesiones = g.Count(),
+            })
+            .OrderByDescending(a => a.TotalSegundos)
+            .Take(top)
+            .ToList();
+    }
+
+    /// <summary>Top de sitios web rastreados (los que tienen Url), por tiempo activo.</summary>
+    public IReadOnlyList<AppUsageSummary> GetTopSitiosWeb(UsageFilter filter, int top = 10)
     {
         return _repository.Query(filter)
+            .Where(r => !string.IsNullOrEmpty(r.Url))
             .GroupBy(r => r.Aplicacion)
             .Select(g => new AppUsageSummary
             {

@@ -56,9 +56,15 @@ public partial class MainWindow : Window
             Duracion = SecondsToDurationConverter.FormatDuration(ReportService.DuracionEfectivaSegundos(r)),
         }).ToList();
 
-        var topHoy = _reportService.GetTopAplicaciones(new UsageFilter { FechaDesde = hoy, FechaHasta = hoy }, top: 8);
+        var filtroHoy = new UsageFilter { FechaDesde = hoy, FechaHasta = hoy };
+
+        var topHoy = _reportService.GetTopAplicaciones(filtroHoy, top: 8, incluirSitiosWeb: false);
         TopAppsChart.SetData(topHoy);
         SinDatosHoyText.Visibility = topHoy.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        var sitiosHoy = _reportService.GetTopSitiosWeb(filtroHoy, top: 8);
+        TopSitiosChart.SetData(sitiosHoy);
+        SinSitiosHoyText.Visibility = sitiosHoy.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void CargarCombos()

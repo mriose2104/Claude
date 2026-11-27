@@ -85,6 +85,14 @@
                                     <controls:BarChartControl x:Name="TopAppsChart" ItemClicked="TopAppsChart_ItemClicked" />
                                     <TextBlock x:Name="SinDatosHoyText" Text="Todavia no hay actividad registrada hoy."
                                                Foreground="{StaticResource TextSecondaryBrush}" Visibility="Collapsed" />
+
+                                    <TextBlock Text="Sitios web visitados hoy" FontWeight="Bold" FontSize="15"
+                                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,16,0,2" />
+                                    <TextBlock Text="Clic en una fila para ver su historial" FontSize="11"
+                                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                                    <controls:BarChartControl x:Name="TopSitiosChart" ItemClicked="TopAppsChart_ItemClicked" />
+                                    <TextBlock x:Name="SinSitiosHoyText" Text="Todavia no hay sitios web registrados hoy."
+                                               Foreground="{StaticResource TextSecondaryBrush}" Visibility="Collapsed" />
                                 </StackPanel>
                             </Border>
 
