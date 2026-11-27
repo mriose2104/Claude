@@ -212,13 +212,15 @@
                             - Fecha y hora de inicio y de cierre de cada aplicacion.&#x0a;
                             - Duracion de uso ACTIVO: solo se cuenta el tiempo en que esa ventana estuvo en primer plano (con el foco), no el tiempo que paso simplemente abierta de fondo sin usarse.&#x0a;
                             - Estado (abierto / cerrado) de cada sesion.&#x0a;
-                            - Navegacion web: mientras Chrome o Edge esta en primer plano, se consulta brevemente el historial local del navegador para saber el dominio y el link exacto de la pagina visitada. Esta configurado para registrar TODOS los sitios visitados (no solo YouTube, Gmail y WhatsApp Web), cada uno como su propio nombre de dominio si no tiene un nombre configurado. Esto se puede desactivar o acotar a una lista especifica cambiando Monitoring:RastrearTodosLosSitios en el appsettings.json del monitor.
+                            - Navegacion web: mientras Chrome o Edge esta en primer plano, se consulta brevemente el historial local del navegador para saber el dominio y el link exacto de la pagina visitada. Esta configurado para registrar TODOS los sitios visitados (no solo YouTube, Gmail y WhatsApp Web), cada uno como su propio nombre de dominio si no tiene un nombre configurado. Esto se puede desactivar o acotar a una lista especifica cambiando Monitoring:RastrearTodosLosSitios en el appsettings.json del monitor.&#x0a;
+                            - Contacto activo de WhatsApp Web (opcional): si se instala la extension de navegador incluida (carpeta browser-extension), se registra el nombre del contacto o grupo que esta abierto en el chat, porque WhatsApp Web no expone esa informacion en su direccion web. Sin esa extension, WhatsApp Web se registra igual que cualquier otro sitio (solo tiempo de uso, sin contacto). Esta funcion existe especificamente para supervision parental de un menor de edad y deberia usarse solo con ese fin.
                         </TextBlock>
                         <TextBlock Text="Informacion que este monitor NO registra" FontWeight="Bold" FontSize="15" Margin="0,0,0,8" />
                         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16">
                             - No registra contrasenas ni datos ingresados por teclado (no es un keylogger).&#x0a;
                             - No captura el contenido de las ventanas ni pantallazos.&#x0a;
                             - No lee el contenido de las paginas (texto, imagenes, mensajes, correos): del historial del navegador solo toma la direccion (link) de la pagina, nunca lo que hay dentro de ella.&#x0a;
+                            - La extension de WhatsApp Web, si esta instalada, solo lee el nombre del contacto/grupo visible en el encabezado del chat; nunca el texto de los mensajes ni la lista de contactos.&#x0a;
                             - No envia informacion fuera de este equipo: todo se guarda en una base de datos local.
                         </TextBlock>
                         <TextBlock x:Name="RutaBaseDatosText" Text="Base de datos local: -" Foreground="{StaticResource TextSecondaryBrush}" />

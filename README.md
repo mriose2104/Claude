@@ -116,6 +116,25 @@ Limitaciones a tener en cuenta:
   WhatsApp Web casi no cambian su URL al abrir un correo/chat distinto,
   asi que ahi el link va a quedar casi siempre en su direccion base.
 
+### Contacto activo de WhatsApp Web (control parental)
+
+Caso especifico: para supervision parental de un menor de edad, puede ser
+necesario saber con que contacto/grupo esta hablando, no solo cuanto
+tiempo paso en WhatsApp Web. Como ese dato no esta en la URL ni en el
+historial (ver limitacion arriba), se resuelve con una extension de
+navegador separada (carpeta `browser-extension/`, instrucciones en su
+propio README) que lee el nombre del contacto directamente del encabezado
+del chat abierto (lo que ya se ve en pantalla) y se lo manda a un pequeno
+servidor HTTP local del monitor (`WhatsAppContactListener`, solo acepta
+conexiones del mismo equipo, puerto 58431). Nunca lee el contenido de los
+mensajes ni la lista de contactos.
+
+Esta es una funcion deliberadamente mas invasiva que el resto del
+monitor (identifica con quien se comunica alguien, no solo que tiempo
+paso en una app), y existe especificamente para ese caso de uso. Sin la
+extension instalada, WhatsApp Web se sigue registrando igual que
+cualquier otro sitio (solo tiempo de uso).
+
 ## Base de datos
 
 SQLite en `%ProgramData%\AppUsageMonitor\usage.db`, compartida entre el
@@ -172,6 +191,10 @@ cd installer
 
 Para ejecutar el dashboard manualmente sin instalar el auto-inicio, basta con
 abrir `publish\Dashboard\AppUsageMonitor.Dashboard.exe`.
+
+Si necesitas ver el contacto activo de WhatsApp Web (ver seccion de
+privacidad arriba), instala tambien la extension de `browser-extension/`
+siguiendo su propio README.
 
 ## Desinstalar
 

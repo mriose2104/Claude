@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Monitor de Uso de Aplicaciones - Contacto WhatsApp Web",
+  "version": "1.0",
+  "description": "Envia al Monitor de Uso de Aplicaciones (instalado en este equipo) el nombre del contacto o grupo que esta abierto en WhatsApp Web, para que el reporte de uso lo muestre. No lee ni envia el contenido de ningun mensaje.",
+  "permissions": [],
+  "host_permissions": [
+    "https://web.whatsapp.com/*",
+    "http://localhost/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["https://web.whatsapp.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

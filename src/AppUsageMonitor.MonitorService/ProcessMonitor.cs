@@ -32,14 +32,21 @@ namespace AppUsageMonitor.MonitorService;
 /// esa pagina (ver BrowserHistoryReader); nunca se lee ni se guarda nada
 /// mas del historial de navegacion. Ese tiempo se registra ademas del
 /// tiempo normal del navegador como aplicacion, no en su lugar.
+///
+/// Para WhatsApp Web especificamente, el nombre del contacto/chat activo
+/// no se puede obtener del historial (la URL nunca cambia); en su lugar
+/// se recibe desde una extension de navegador instalada aparte (ver
+/// browser-extension/ en el repositorio) via WhatsAppContactListener, un
+/// servidor HTTP local que solo acepta conexiones de este mismo equipo.
 /// </summary>
 [SupportedOSPlatform("windows")]
-public class ProcessMonitor
+public class ProcessMonitor : IDisposable
 {
     private readonly IUsageRepository _repository;
     private readonly ILogger<ProcessMonitor> _logger;
     private readonly MonitoringOptions _options;
     private readonly BrowserHistoryReader _browserHistoryReader;
+    private readonly WhatsAppContactListener _whatsAppContactListener;
     private readonly Dictionary<int, ActiveSession> _active = new();
     private SitioWebSession? _sitioWebActivo;
 
@@ -49,6 +56,8 @@ public class ProcessMonitor
         _logger = logger;
         _options = options.Value;
         _browserHistoryReader = new BrowserHistoryReader(logger);
+        _whatsAppContactListener = new WhatsAppContactListener(logger);
+        _whatsAppContactListener.Start();
     }
 
     private sealed class ActiveSession
@@ -153,6 +162,12 @@ public class ProcessMonitor
             return;
         }
 
+        if (EsWhatsAppWeb(sitio.Etiqueta))
+        {
+            var contacto = _whatsAppContactListener.ContactoActivo;
+            sitio = sitio with { Url = contacto ?? "(sin contacto detectado; revisa que la extension este instalada)" };
+        }
+
         if (_sitioWebActivo is null || _sitioWebActivo.Etiqueta != sitio.Etiqueta || _sitioWebActivo.Url != sitio.Url)
         {
             CerrarSitioWebActivo();
@@ -192,6 +207,12 @@ public class ProcessMonitor
         {
             _logger.LogDebug(ex, "No se pudo actualizar el progreso del sitio {Sitio}", _sitioWebActivo.Etiqueta);
         }
+    }
+
+    private bool EsWhatsAppWeb(string etiqueta)
+    {
+        var nombreConfigurado = _options.SitiosWeb.TryGetValue("web.whatsapp.com", out var valor) ? valor : "web.whatsapp.com";
+        return string.Equals(etiqueta, nombreConfigurado, StringComparison.OrdinalIgnoreCase);
     }
 
     private void CerrarSitioWebActivo()
@@ -321,5 +342,10 @@ public class ProcessMonitor
         }
 
         return process.ProcessName;
+    }
+
+    public void Dispose()
+    {
+        _whatsAppContactListener.Dispose();
     }
 }
