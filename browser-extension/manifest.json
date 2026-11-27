@@ -8,6 +8,9 @@
     "https://web.whatsapp.com/*",
     "http://localhost/*"
   ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'; connect-src 'self' http://localhost:58431"
+  },
   "background": {
     "service_worker": "background.js"
   },
