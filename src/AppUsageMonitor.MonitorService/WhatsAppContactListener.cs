@@ -84,6 +84,11 @@ public sealed class WhatsAppContactListener : IDisposable
             context.Response.Headers.Add("Access-Control-Allow-Origin", "*");
             context.Response.Headers.Add("Access-Control-Allow-Methods", "POST, OPTIONS");
             context.Response.Headers.Add("Access-Control-Allow-Headers", "Content-Type");
+            // Chrome bloquea por defecto que una pagina web (origen publico)
+            // llame a una direccion "loopback" como localhost ("Private
+            // Network Access"), a menos que el servidor lo autorice
+            // explicitamente con este header en la respuesta del preflight.
+            context.Response.Headers.Add("Access-Control-Allow-Private-Network", "true");
 
             if (context.Request.HttpMethod == "OPTIONS")
             {
