@@ -3,8 +3,8 @@
 // Este script corre SOLO dentro de web.whatsapp.com (ver manifest.json).
 // Su unico trabajo es leer el nombre del contacto o grupo que ya se ve en
 // pantalla, en el encabezado de la conversacion abierta, y mandarselo al
-// Monitor de Uso de Aplicaciones que corre en este mismo equipo
-// (http://localhost, nunca sale a internet).
+// background script de esta misma extension (ver background.js), que es
+// quien realmente se comunica con el Monitor de Uso de Aplicaciones.
 //
 // NO lee, ni guarda, ni envia el contenido de ningun mensaje, ni la lista
 // de contactos, ni nada mas alla de ese nombre visible en el encabezado.
@@ -15,7 +15,6 @@
 // deja de recibir el nombre del contacto (sigue registrando el tiempo de
 // uso de WhatsApp Web normalmente, solo sin el detalle del contacto).
 
-const ENDPOINT = "http://localhost:58431/whatsapp-contacto";
 const INTERVALO_MS = 3000;
 
 const SELECTORES_ENCABEZADO = [
@@ -36,20 +35,13 @@ function obtenerContactoActivo() {
   return null;
 }
 
-function enviarContacto(contacto) {
-  fetch(ENDPOINT, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ contacto }),
-  }).catch(() => {
-    // El monitor puede no estar corriendo en este momento; no es un error
-    // que la extension deba mostrar ni reintentar de forma especial.
-  });
-}
-
 setInterval(() => {
   const contacto = obtenerContactoActivo();
   if (contacto) {
-    enviarContacto(contacto);
+    // El background script es quien realmente llama a localhost: una
+    // pagina web normal (este content script) no tiene permiso para
+    // hacerlo por la politica de seguridad "Private Network Access" de
+    // Chrome, pero el background script de una extension si.
+    chrome.runtime.sendMessage({ contacto });
   }
 }, INTERVALO_MS);
