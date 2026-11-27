@@ -5,10 +5,16 @@ namespace AppUsageMonitor.MonitorService;
 
 /// <summary>
 /// Consulta el historial local de Chrome/Edge (el archivo "History" que ya
-/// guardan en el disco de este equipo) solo para saber el DOMINIO (y, para
-/// mostrarlo en el historial, el link exacto) de la pagina visitada mas
-/// recientemente, y compararlo contra una lista de sitios a rastrear
-/// (appsettings.json, clave Monitoring:SitiosWeb).
+/// guardan en el disco de este equipo) para saber el dominio y el link
+/// exacto de la pagina visitada mas recientemente.
+///
+/// Con Monitoring:RastrearTodosLosSitios=true (configuracion explicita del
+/// usuario) se registra el dominio de CUALQUIER pagina visitada, no solo
+/// los que estan en Monitoring:SitiosWeb; ese diccionario entonces solo
+/// sirve para darle un nombre lindo a los dominios conocidos (ej.
+/// "YouTube" en vez de "youtube.com"), el resto se muestra con su dominio
+/// tal cual (ej. "netflix.com"). Con RastrearTodosLosSitios=false, solo se
+/// registran los dominios que esten explicitamente en esa lista.
 ///
 /// El link exacto solo es util en sitios que realmente cambian de URL por
 /// pantalla (ej. YouTube: .../watch?v=...). Apps de una sola pagina como
@@ -36,14 +42,14 @@ public class BrowserHistoryReader
     }
 
     /// <summary>
-    /// Devuelve el sitio rastreado (nombre a mostrar + link exacto) que
-    /// corresponde al dominio visitado mas recientemente en ese navegador,
-    /// o null si no aplica (no es un navegador reconocido, no se pudo leer
-    /// el historial, o el dominio no esta en la lista de sitios a rastrear).
+    /// Devuelve el sitio a registrar (nombre a mostrar + link exacto) para
+    /// el dominio visitado mas recientemente en ese navegador, o null si no
+    /// aplica (no es un navegador reconocido, no se pudo leer el historial,
+    /// o -con RastrearTodosLosSitios=false- el dominio no esta en la lista).
     /// </summary>
-    public SitioDetectado? GetSitioActivo(string processName, IReadOnlyDictionary<string, string> sitiosWeb)
+    public SitioDetectado? GetSitioActivo(string processName, IReadOnlyDictionary<string, string> sitiosWeb, bool rastrearTodosLosSitios)
     {
-        if (sitiosWeb.Count == 0) return null;
+        if (!rastrearTodosLosSitios && sitiosWeb.Count == 0) return null;
         if (!HistoryPathPorProceso.TryGetValue(processName, out var relativePath)) return null;
 
         var localAppData = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
@@ -80,7 +86,7 @@ public class BrowserHistoryReader
                 }
             }
 
-            return null;
+            return rastrearTodosLosSitios ? new SitioDetectado(host, url) : null;
         }
         catch (Exception ex)
         {

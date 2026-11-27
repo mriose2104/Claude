@@ -145,7 +145,7 @@ public class ProcessMonitor
     /// </summary>
     private void AcumularSitioWeb(string procesoRaw)
     {
-        var sitio = _browserHistoryReader.GetSitioActivo(procesoRaw, _options.SitiosWeb);
+        var sitio = _browserHistoryReader.GetSitioActivo(procesoRaw, _options.SitiosWeb, _options.RastrearTodosLosSitios);
 
         if (sitio is null)
         {

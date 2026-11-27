@@ -204,7 +204,7 @@
                             - Fecha y hora de inicio y de cierre de cada aplicacion.&#x0a;
                             - Duracion de uso ACTIVO: solo se cuenta el tiempo en que esa ventana estuvo en primer plano (con el foco), no el tiempo que paso simplemente abierta de fondo sin usarse.&#x0a;
                             - Estado (abierto / cerrado) de cada sesion.&#x0a;
-                            - Para los sitios web configurados (por ejemplo YouTube, Gmail, WhatsApp Web): mientras Chrome o Edge esta en primer plano, se consulta brevemente el historial local del navegador para saber el dominio visitado (ej. "youtube.com") y el link exacto de esa pagina (ej. un video puntual de YouTube), y registrar su tiempo por separado. Solo se guarda el link para los sitios de esta lista, nunca de otros.
+                            - Navegacion web: mientras Chrome o Edge esta en primer plano, se consulta brevemente el historial local del navegador para saber el dominio y el link exacto de la pagina visitada. Esta configurado para registrar TODOS los sitios visitados (no solo YouTube, Gmail y WhatsApp Web), cada uno como su propio nombre de dominio si no tiene un nombre configurado. Esto se puede desactivar o acotar a una lista especifica cambiando Monitoring:RastrearTodosLosSitios en el appsettings.json del monitor.
                         </TextBlock>
                         <TextBlock Text="Informacion que este monitor NO registra" FontWeight="Bold" FontSize="15" Margin="0,0,0,8" />
                         <TextBlock TextWrapping="Wrap" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,16">

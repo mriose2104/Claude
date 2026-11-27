@@ -83,17 +83,27 @@ acumulado (que se va guardando en la base de datos mientras la sesion
 sigue abierta, no solo al cerrarla). Una aplicacion abierta de fondo sin
 usarse no suma tiempo; solo cuenta mientras realmente esta en uso.
 
-### Sitios web especificos (YouTube, Gmail, WhatsApp Web, etc.)
+### Sitios web (navegacion en Chrome/Edge)
 
-Configurable en `appsettings.json` del monitor, clave `Monitoring:SitiosWeb`
-(dominio -> nombre a mostrar). Mientras Chrome o Edge estan en primer
-plano, el monitor copia y consulta brevemente el archivo `History` local
-del navegador (el mismo que ya guarda en el disco) para leer el dominio y
-el link exacto de la pagina visitada mas recientemente; si ese dominio
-esta en la lista, se registra una fila separada con ese nombre (ej.
-"YouTube") y ese link (columna `Url`), ademas de la fila normal de "Google
-Chrome". Nunca se lee el contenido de la pagina (texto, imagenes,
-mensajes), solo su direccion.
+Mientras Chrome o Edge estan en primer plano, el monitor copia y consulta
+brevemente el archivo `History` local del navegador (el mismo que ya
+guarda en el disco) para leer el dominio y el link exacto de la pagina
+visitada mas recientemente, y registra una fila separada con ese tiempo
+(columna `Url`), ademas de la fila normal de "Google Chrome". Nunca se lee
+el contenido de la pagina (texto, imagenes, mensajes), solo su direccion.
+
+Dos modos, controlados en `appsettings.json` del monitor:
+- `Monitoring:RastrearTodosLosSitios` (`true` por defecto en este
+  proyecto): registra **cualquier** dominio visitado, usando el dominio
+  tal cual como nombre (ej. "netflix.com") si no tiene un nombre mas
+  lindo configurado. Es la opcion mas detallada, y la mas invasiva de la
+  privacidad de navegacion.
+- `Monitoring:SitiosWeb` (dominio -> nombre a mostrar): le da nombres
+  bonitos a dominios conocidos (ej. "youtube.com" -> "YouTube"). Si
+  `RastrearTodosLosSitios` es `false`, esta lista pasa a ser ademas el
+  filtro: solo se registran por separado los dominios que esten aqui, el
+  resto queda contando solo como "Google Chrome"/"Microsoft Edge" en
+  general, sin su propio link.
 
 Limitaciones a tener en cuenta:
 - Solo Chrome y Edge (perfil "Default"); no Firefox.
@@ -105,8 +115,6 @@ Limitaciones a tener en cuenta:
   (YouTube: `.../watch?v=...`). Apps de una sola pagina como Gmail o
   WhatsApp Web casi no cambian su URL al abrir un correo/chat distinto,
   asi que ahi el link va a quedar casi siempre en su direccion base.
-- Para agregar otro sitio, basta con agregar su dominio en
-  `Monitoring:SitiosWeb` del `appsettings.json` publicado.
 
 ## Base de datos
 
