@@ -168,15 +168,15 @@
                                   GridLinesVisibility="Horizontal" HeadersVisibility="Column"
                                   CanUserAddRows="False" AlternatingRowBackground="#F9FAFB">
                             <DataGrid.Columns>
-                                <DataGridTextColumn Header="Usuario" Binding="{Binding Usuario}" Width="110" />
-                                <DataGridTextColumn Header="Programa" Binding="{Binding Programa}" Width="180" />
-                                <DataGridTextColumn Header="Proceso" Binding="{Binding Proceso}" Width="130" />
-                                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha}" Width="100" />
-                                <DataGridTextColumn Header="Inicio" Binding="{Binding Inicio}" Width="80" />
-                                <DataGridTextColumn Header="Fin" Binding="{Binding Fin}" Width="80" />
-                                <DataGridTextColumn Header="Duracion" Binding="{Binding Duracion}" SortMemberPath="DuracionSegundos" Width="90" />
-                                <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="120" />
-                                <DataGridTextColumn Header="Link" Binding="{Binding Url}" Width="*" ElementStyle="{StaticResource CeldaConRecorte}" />
+                                <DataGridTextColumn Header="Usuario" Binding="{Binding Usuario}" Width="90" />
+                                <DataGridTextColumn Header="Programa" Binding="{Binding Programa}" Width="150" />
+                                <DataGridTextColumn Header="Link" Binding="{Binding Url}" Width="*" MinWidth="160" ElementStyle="{StaticResource CeldaConRecorte}" />
+                                <DataGridTextColumn Header="Inicio" Binding="{Binding Inicio}" Width="65" />
+                                <DataGridTextColumn Header="Fin" Binding="{Binding Fin}" Width="65" />
+                                <DataGridTextColumn Header="Duracion" Binding="{Binding Duracion}" SortMemberPath="DuracionSegundos" Width="80" />
+                                <DataGridTextColumn Header="Estado" Binding="{Binding Estado}" Width="110" />
+                                <DataGridTextColumn Header="Proceso" Binding="{Binding Proceso}" Width="110" />
+                                <DataGridTextColumn Header="Fecha" Binding="{Binding Fecha}" Width="90" />
                             </DataGrid.Columns>
                         </DataGrid>
                     </Border>
