@@ -1,3 +1,5 @@
+using System.Windows;
+using System.Windows.Input;
 using AppUsageMonitor.Dashboard.Converters;
 using AppUsageMonitor.Reports.Models;
 
@@ -6,6 +8,9 @@ namespace AppUsageMonitor.Dashboard.Controls;
 public partial class BarChartControl : System.Windows.Controls.UserControl
 {
     private const double MaxBarWidth = 260;
+
+    /// <summary>Se dispara al hacer clic en una fila, con el nombre de la aplicacion/sitio de esa fila.</summary>
+    public event Action<string>? ItemClicked;
 
     public BarChartControl()
     {
@@ -25,5 +30,13 @@ public partial class BarChartControl : System.Windows.Controls.UserControl
         }).ToList();
 
         ItemsHost.ItemsSource = barItems;
+    }
+
+    private void Fila_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (((FrameworkElement)sender).DataContext is BarChartItem item)
+        {
+            ItemClicked?.Invoke(item.Etiqueta);
+        }
     }
 }

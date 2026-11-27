@@ -29,7 +29,7 @@
                     VerticalAlignment="Center" Click="RefreshButton_Click" />
         </Grid>
 
-        <TabControl Grid.Row="1" Background="Transparent" BorderThickness="0">
+        <TabControl x:Name="MainTabControl" Grid.Row="1" Background="Transparent" BorderThickness="0">
 
             <!-- ===================== PANEL PRINCIPAL ===================== -->
             <TabItem Header="Panel principal">
@@ -79,8 +79,10 @@
                             <Border Grid.Column="0" Style="{StaticResource CardStyle}">
                                 <StackPanel>
                                     <TextBlock Text="Aplicaciones mas usadas hoy" FontWeight="Bold" FontSize="15"
-                                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
-                                    <controls:BarChartControl x:Name="TopAppsChart" />
+                                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
+                                    <TextBlock Text="Clic en una fila para ver su historial" FontSize="11"
+                                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                                    <controls:BarChartControl x:Name="TopAppsChart" ItemClicked="TopAppsChart_ItemClicked" />
                                     <TextBlock x:Name="SinDatosHoyText" Text="Todavia no hay actividad registrada hoy."
                                                Foreground="{StaticResource TextSecondaryBrush}" Visibility="Collapsed" />
                                 </StackPanel>
@@ -89,8 +91,16 @@
                             <Border Grid.Column="1" Style="{StaticResource CardStyle}">
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Top" Text="Programas actualmente abiertos" FontWeight="Bold"
-                                               FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,8" />
-                                    <ListView x:Name="AbiertosListView" BorderThickness="0" MaxHeight="320">
+                                               FontSize="15" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,2" />
+                                    <TextBlock DockPanel.Dock="Top" Text="Clic en una fila para ver su historial" FontSize="11"
+                                               Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,8" />
+                                    <ListView x:Name="AbiertosListView" BorderThickness="0" MaxHeight="320"
+                                              SelectionChanged="AbiertosListView_SelectionChanged">
+                                        <ListView.ItemContainerStyle>
+                                            <Style TargetType="ListViewItem">
+                                                <Setter Property="Cursor" Value="Hand" />
+                                            </Style>
+                                        </ListView.ItemContainerStyle>
                                         <ListView.View>
                                             <GridView>
                                                 <GridViewColumn Header="Programa" Width="150" DisplayMemberBinding="{Binding Programa}" />

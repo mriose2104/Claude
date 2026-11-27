@@ -48,7 +48,7 @@ public partial class MainWindow : Window
 
         var abiertos = _reportService.GetProgramasAbiertos();
         AbiertosAhoraText.Text = abiertos.Count.ToString();
-        AbiertosListView.ItemsSource = abiertos.Select(r => new
+        AbiertosListView.ItemsSource = abiertos.Select(r => new ProgramaAbiertoRow
         {
             Programa = r.Aplicacion,
             Usuario = r.Usuario,
@@ -115,6 +115,33 @@ public partial class MainWindow : Window
     }
 
     private void RefreshButton_Click(object sender, RoutedEventArgs e) => RefreshData();
+
+    /// <summary>Cambia a la pestana Historial y la filtra por el programa clickeado en el Panel principal.</summary>
+    private void IrAHistorialFiltradoPor(string programa)
+    {
+        var hoy = DateOnly.FromDateTime(DateTime.Now);
+        FechaDesdeText.Text = hoy.ToString("yyyy-MM-dd");
+        FechaHastaText.Text = hoy.ToString("yyyy-MM-dd");
+
+        CargarCombos();
+        ProgramaCombo.SelectedItem = programa;
+        UsuarioCombo.SelectedItem = string.Empty;
+
+        MainTabControl.SelectedIndex = 1;
+
+        EjecutarBusqueda(ConstruirFiltroActual());
+    }
+
+    private void TopAppsChart_ItemClicked(string etiqueta) => IrAHistorialFiltradoPor(etiqueta);
+
+    private void AbiertosListView_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (AbiertosListView.SelectedItem is ProgramaAbiertoRow row)
+        {
+            AbiertosListView.SelectedItem = null;
+            IrAHistorialFiltradoPor(row.Programa);
+        }
+    }
 
     private void SetRango(DateOnly? desde, DateOnly? hasta)
     {

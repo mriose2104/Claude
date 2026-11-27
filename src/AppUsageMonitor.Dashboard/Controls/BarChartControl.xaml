@@ -7,7 +7,7 @@
     <ItemsControl x:Name="ItemsHost">
         <ItemsControl.ItemTemplate>
             <DataTemplate>
-                <Grid Margin="0,6">
+                <Grid Margin="0,6" Background="Transparent" Cursor="Hand" MouseLeftButtonUp="Fila_Click">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
