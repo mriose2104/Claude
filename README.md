@@ -88,11 +88,12 @@ usarse no suma tiempo; solo cuenta mientras realmente esta en uso.
 Configurable en `appsettings.json` del monitor, clave `Monitoring:SitiosWeb`
 (dominio -> nombre a mostrar). Mientras Chrome o Edge estan en primer
 plano, el monitor copia y consulta brevemente el archivo `History` local
-del navegador (el mismo que ya guarda en el disco) solo para leer el
-dominio de la pagina visitada mas recientemente; si ese dominio esta en la
-lista, se registra una fila separada con ese nombre (ej. "YouTube"),
-ademas de la fila normal de "Google Chrome". Nunca se guarda la URL
-completa, el titulo de la pagina ni ninguna otra parte del historial.
+del navegador (el mismo que ya guarda en el disco) para leer el dominio y
+el link exacto de la pagina visitada mas recientemente; si ese dominio
+esta en la lista, se registra una fila separada con ese nombre (ej.
+"YouTube") y ese link (columna `Url`), ademas de la fila normal de "Google
+Chrome". Nunca se lee el contenido de la pagina (texto, imagenes,
+mensajes), solo su direccion.
 
 Limitaciones a tener en cuenta:
 - Solo Chrome y Edge (perfil "Default"); no Firefox.
@@ -100,6 +101,10 @@ Limitaciones a tener en cuenta:
   cambiar entre pestañas ya cargadas sin recargar, asi que con varias
   pestañas abiertas puede quedar desactualizado respecto a cual se ve en
   pantalla en ese momento.
+- El link exacto solo es util en sitios que cambian de URL por pantalla
+  (YouTube: `.../watch?v=...`). Apps de una sola pagina como Gmail o
+  WhatsApp Web casi no cambian su URL al abrir un correo/chat distinto,
+  asi que ahi el link va a quedar casi siempre en su direccion base.
 - Para agregar otro sitio, basta con agregar su dominio en
   `Monitoring:SitiosWeb` del `appsettings.json` publicado.
 
@@ -120,6 +125,7 @@ motor de deteccion (que escribe) y el dashboard (que lee). Tabla
 | HoraFin          | TEXT    | Fecha y hora de fin (NULL si abierta) |
 | DuracionSegundos | INTEGER | Tiempo activo (en primer plano) en segundos |
 | Estado           | TEXT    | `Abierto` / `Cerrado`                 |
+| Url              | TEXT    | Link exacto, solo para sitios web rastreados (NULL para el resto) |
 
 El registro de diagnostico del motor de deteccion (no es un servicio de
 Windows, asi que no usa el Visor de eventos) queda en

@@ -28,10 +28,10 @@ namespace AppUsageMonitor.MonitorService;
 ///
 /// Para los sitios configurados en Monitoring:SitiosWeb (ej. YouTube,
 /// Gmail), cuando el navegador esta en primer plano se consulta su
-/// historial local solo para obtener el dominio actual (ver
-/// BrowserHistoryReader); nunca se guarda la URL completa ni el contenido
-/// de la pagina. Ese tiempo se registra ademas del tiempo normal del
-/// navegador como aplicacion, no en su lugar.
+/// historial local solo para obtener el dominio actual y el link exacto de
+/// esa pagina (ver BrowserHistoryReader); nunca se lee ni se guarda nada
+/// mas del historial de navegacion. Ese tiempo se registra ademas del
+/// tiempo normal del navegador como aplicacion, no en su lugar.
 /// </summary>
 [SupportedOSPlatform("windows")]
 public class ProcessMonitor
@@ -64,6 +64,7 @@ public class ProcessMonitor
     {
         public required long RecordId { get; init; }
         public required string Etiqueta { get; init; }
+        public required string Url { get; init; }
         public long ActivoSegundos { get; set; }
     }
 
@@ -144,15 +145,15 @@ public class ProcessMonitor
     /// </summary>
     private void AcumularSitioWeb(string procesoRaw)
     {
-        var etiqueta = _browserHistoryReader.GetSitioActivo(procesoRaw, _options.SitiosWeb);
+        var sitio = _browserHistoryReader.GetSitioActivo(procesoRaw, _options.SitiosWeb);
 
-        if (etiqueta is null)
+        if (sitio is null)
         {
             CerrarSitioWebActivo();
             return;
         }
 
-        if (_sitioWebActivo is null || _sitioWebActivo.Etiqueta != etiqueta)
+        if (_sitioWebActivo is null || _sitioWebActivo.Etiqueta != sitio.Etiqueta || _sitioWebActivo.Url != sitio.Url)
         {
             CerrarSitioWebActivo();
 
@@ -161,21 +162,22 @@ public class ProcessMonitor
             {
                 Usuario = Environment.UserName,
                 Proceso = procesoRaw + ".exe",
-                Aplicacion = etiqueta,
+                Aplicacion = sitio.Etiqueta,
                 Fecha = DateOnly.FromDateTime(ahora),
                 Inicio = ahora,
                 Estado = "Abierto",
+                Url = sitio.Url,
             };
 
             try
             {
                 var id = _repository.InsertOpenSession(record);
-                _sitioWebActivo = new SitioWebSession { RecordId = id, Etiqueta = etiqueta };
-                _logger.LogInformation("Inicio sitio web: {Sitio}", etiqueta);
+                _sitioWebActivo = new SitioWebSession { RecordId = id, Etiqueta = sitio.Etiqueta, Url = sitio.Url };
+                _logger.LogInformation("Inicio sitio web: {Sitio} ({Url})", sitio.Etiqueta, sitio.Url);
             }
             catch (Exception ex)
             {
-                _logger.LogDebug(ex, "No se pudo guardar el inicio del sitio {Sitio}", etiqueta);
+                _logger.LogDebug(ex, "No se pudo guardar el inicio del sitio {Sitio}", sitio.Etiqueta);
                 return;
             }
         }

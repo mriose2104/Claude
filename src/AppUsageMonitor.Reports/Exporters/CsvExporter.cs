@@ -9,7 +9,7 @@ public static class CsvExporter
     public static void Export(IEnumerable<UsageRecord> records, string filePath)
     {
         var sb = new StringBuilder();
-        sb.AppendLine("Usuario,Programa,Proceso,Fecha,Inicio,Fin,DuracionMinutos,Estado");
+        sb.AppendLine("Usuario,Programa,Proceso,Fecha,Inicio,Fin,DuracionMinutos,Estado,Link");
 
         foreach (var r in records)
         {
@@ -22,7 +22,8 @@ public static class CsvExporter
                 Escape(r.Inicio.ToString("HH:mm:ss")),
                 Escape(r.Fin?.ToString("HH:mm:ss") ?? string.Empty),
                 duracionMinutos.ToString(CultureInfo.InvariantCulture),
-                Escape(r.Estado)));
+                Escape(r.Estado),
+                Escape(r.Url ?? string.Empty)));
         }
 
         File.WriteAllText(filePath, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));

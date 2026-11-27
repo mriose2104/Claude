@@ -104,6 +104,7 @@ public partial class MainWindow : Window
             Duracion = SecondsToDurationConverter.FormatDuration(ReportService.DuracionEfectivaSegundos(r)),
             DuracionSegundos = ReportService.DuracionEfectivaSegundos(r),
             Estado = r.Estado,
+            Url = r.Url ?? string.Empty,
         }).ToList();
 
         var totalSegundos = _ultimoResultado.Sum(ReportService.DuracionEfectivaSegundos);

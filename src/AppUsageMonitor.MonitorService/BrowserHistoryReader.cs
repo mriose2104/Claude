@@ -5,19 +5,20 @@ namespace AppUsageMonitor.MonitorService;
 
 /// <summary>
 /// Consulta el historial local de Chrome/Edge (el archivo "History" que ya
-/// guardan en el disco de este equipo) solo para saber el DOMINIO de la
-/// pagina visitada mas recientemente, y compararlo contra una lista de
-/// sitios a rastrear (appsettings.json, clave Monitoring:SitiosWeb).
+/// guardan en el disco de este equipo) solo para saber el DOMINIO (y, para
+/// mostrarlo en el historial, el link exacto) de la pagina visitada mas
+/// recientemente, y compararlo contra una lista de sitios a rastrear
+/// (appsettings.json, clave Monitoring:SitiosWeb).
 ///
-/// Nunca se guarda ni se expone la URL completa, el titulo de la pagina, ni
-/// el historial de navegacion en si: solo se usa el nombre de dominio para
-/// decidir con que etiqueta registrar el tiempo (ej. "YouTube"), y solo
-/// para los dominios que el usuario configuro explicitamente.
+/// El link exacto solo es util en sitios que realmente cambian de URL por
+/// pantalla (ej. YouTube: .../watch?v=...). Apps de una sola pagina como
+/// Gmail o WhatsApp Web casi no cambian su URL al cambiar de correo/chat,
+/// asi que para esos el link va a quedar casi siempre en su URL base.
 ///
 /// Limitacion conocida: el historial solo se actualiza al navegar a una
 /// pagina, no al cambiar entre pestanas ya cargadas, asi que con varias
-/// pestanas abiertas puede quedarse con el dominio de la ultima que se
-/// cargo de verdad en vez de la que esta visible en este momento.
+/// pestanas abiertas puede quedarse con el dominio/link de la ultima que
+/// se cargo de verdad en vez de la que esta visible en este momento.
 /// </summary>
 public class BrowserHistoryReader
 {
@@ -35,12 +36,12 @@ public class BrowserHistoryReader
     }
 
     /// <summary>
-    /// Devuelve el nombre configurado para el dominio visitado mas
-    /// recientemente en ese navegador, o null si no aplica (no es un
-    /// navegador reconocido, no se pudo leer el historial, o el dominio no
-    /// esta en la lista de sitios a rastrear).
+    /// Devuelve el sitio rastreado (nombre a mostrar + link exacto) que
+    /// corresponde al dominio visitado mas recientemente en ese navegador,
+    /// o null si no aplica (no es un navegador reconocido, no se pudo leer
+    /// el historial, o el dominio no esta en la lista de sitios a rastrear).
     /// </summary>
-    public string? GetSitioActivo(string processName, IReadOnlyDictionary<string, string> sitiosWeb)
+    public SitioDetectado? GetSitioActivo(string processName, IReadOnlyDictionary<string, string> sitiosWeb)
     {
         if (sitiosWeb.Count == 0) return null;
         if (!HistoryPathPorProceso.TryGetValue(processName, out var relativePath)) return null;
@@ -75,7 +76,7 @@ public class BrowserHistoryReader
                 if (host.Equals(dominio, StringComparison.OrdinalIgnoreCase) ||
                     host.EndsWith("." + dominio, StringComparison.OrdinalIgnoreCase))
                 {
-                    return etiqueta;
+                    return new SitioDetectado(etiqueta, url);
                 }
             }
 
@@ -92,3 +93,5 @@ public class BrowserHistoryReader
         }
     }
 }
+
+public sealed record SitioDetectado(string Etiqueta, string Url);

@@ -15,4 +15,7 @@ public class HistorialRow
     public long DuracionSegundos { get; set; }
 
     public string Estado { get; set; } = string.Empty;
+
+    /// <summary>Link exacto de la pagina (solo sitios web rastreados con URL por pantalla, ej. YouTube); vacio para el resto.</summary>
+    public string Url { get; set; } = string.Empty;
 }

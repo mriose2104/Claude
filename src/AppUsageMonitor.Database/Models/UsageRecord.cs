@@ -28,5 +28,14 @@ public class UsageRecord
     /// <summary>"Abierto" o "Cerrado".</summary>
     public string Estado { get; set; } = "Abierto";
 
+    /// <summary>
+    /// Link exacto de la pagina, solo quando se detecta un sitio web
+    /// rastreado (ver Monitoring:SitiosWeb) y el sitio realmente cambia la
+    /// URL por pagina (ej. YouTube). Null para sesiones de aplicaciones
+    /// normales y para sitios que no exponen una URL distinta por pantalla
+    /// (ej. WhatsApp Web, Gmail casi siempre quedan en su URL base).
+    /// </summary>
+    public string? Url { get; set; }
+
     public TimeSpan Duracion => TimeSpan.FromSeconds(DuracionSegundos);
 }

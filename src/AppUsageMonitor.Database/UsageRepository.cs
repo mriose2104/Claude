@@ -34,8 +34,8 @@ public class UsageRepository : IUsageRepository
         using var connection = OpenConnection();
         using var command = connection.CreateCommand();
         command.CommandText = """
-            INSERT INTO UsoAplicaciones (Usuario, Proceso, Aplicacion, Fecha, HoraInicio, HoraFin, DuracionSegundos, Estado)
-            VALUES ($usuario, $proceso, $aplicacion, $fecha, $horaInicio, NULL, 0, 'Abierto');
+            INSERT INTO UsoAplicaciones (Usuario, Proceso, Aplicacion, Fecha, HoraInicio, HoraFin, DuracionSegundos, Estado, Url)
+            VALUES ($usuario, $proceso, $aplicacion, $fecha, $horaInicio, NULL, 0, 'Abierto', $url);
             SELECT last_insert_rowid();
             """;
         command.Parameters.AddWithValue("$usuario", record.Usuario);
@@ -43,6 +43,7 @@ public class UsageRepository : IUsageRepository
         command.Parameters.AddWithValue("$aplicacion", record.Aplicacion);
         command.Parameters.AddWithValue("$fecha", record.Fecha.ToString(DateFormat));
         command.Parameters.AddWithValue("$horaInicio", record.Inicio.ToString(DateTimeFormat));
+        command.Parameters.AddWithValue("$url", (object?)record.Url ?? DBNull.Value);
 
         var result = command.ExecuteScalar();
         return Convert.ToInt64(result);
@@ -178,6 +179,7 @@ public class UsageRepository : IUsageRepository
                     : DateTime.ParseExact(reader.GetString(reader.GetOrdinal("HoraFin")), DateTimeFormat, null),
                 DuracionSegundos = reader.GetInt64(reader.GetOrdinal("DuracionSegundos")),
                 Estado = reader.GetString(reader.GetOrdinal("Estado")),
+                Url = reader.IsDBNull(reader.GetOrdinal("Url")) ? null : reader.GetString(reader.GetOrdinal("Url")),
             });
         }
         return list;

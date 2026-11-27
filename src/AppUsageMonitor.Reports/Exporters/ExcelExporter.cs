@@ -10,7 +10,7 @@ public static class ExcelExporter
         using var workbook = new XLWorkbook();
         var sheet = workbook.Worksheets.Add("Uso de Aplicaciones");
 
-        string[] headers = { "Usuario", "Programa", "Proceso", "Fecha", "Inicio", "Fin", "Duracion (min)", "Estado" };
+        string[] headers = { "Usuario", "Programa", "Proceso", "Fecha", "Inicio", "Fin", "Duracion (min)", "Estado", "Link" };
         for (var i = 0; i < headers.Length; i++)
         {
             sheet.Cell(1, i + 1).Value = headers[i];
@@ -29,6 +29,7 @@ public static class ExcelExporter
             sheet.Cell(row, 6).Value = r.Fin?.ToString("HH:mm:ss") ?? string.Empty;
             sheet.Cell(row, 7).Value = duracionMinutos;
             sheet.Cell(row, 8).Value = r.Estado;
+            sheet.Cell(row, 9).Value = r.Url ?? string.Empty;
             row++;
         }
 
